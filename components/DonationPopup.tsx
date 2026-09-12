@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { X, Heart, AlertTriangle, ExternalLink } from "lucide-react";
+import { X, Heart, ExternalLink } from "lucide-react";
+import { SvgIcon } from "@/components/SvgIcon";
 
 const STORAGE_KEY = "saayat_donation_popup_dismissed";
 
@@ -67,15 +68,15 @@ export default function DonationPopup() {
           {/* Header */}
           <div className="flex items-start gap-3 mb-4">
             <div className="flex-shrink-0 w-10 h-10 rounded-full bg-amber-100 dark:bg-amber-950/60
-              flex items-center justify-center">
-              <AlertTriangle className="w-5 h-5 text-amber-500" />
+              flex items-center justify-center shadow-inner">
+              <SvgIcon name="fire" size={24} />
             </div>
             <div>
               <h2
                 id="donation-popup-title"
-                className="text-base font-semibold text-[var(--foreground)] leading-snug"
+                className="text-base font-semibold text-[var(--foreground)] leading-snug flex items-center gap-1.5"
               >
-                Mari Jaga Saayat Bersama 🤍
+                Mari Jaga Saayat Bersama <SvgIcon name="sparkles" size={16} />
               </h2>
               <p className="text-xs text-[var(--muted-foreground)] mt-0.5">
                 Tim Saayat
@@ -105,7 +106,9 @@ export default function DonationPopup() {
           <div className="mt-5 mb-4">
             <div className="flex justify-between text-xs text-[var(--muted-foreground)] mb-1.5">
               <span>Dana tersisa</span>
-              <span className="font-semibold text-amber-500">~15%</span>
+              <span className="font-semibold text-amber-500 flex items-center gap-1">
+                <SvgIcon name="fire" size={14} /> ~15%
+              </span>
             </div>
             <div className="h-2 rounded-full bg-[var(--muted)] overflow-hidden">
               <div

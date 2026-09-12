@@ -3,7 +3,29 @@
 import { useState, useEffect } from "react";
 import { authClient } from "@/lib/better-auth/client";
 import { useRouter } from "next/navigation";
-import { Edit, Trash2, X, Check, AlertTriangle } from "lucide-react";
+import { SvgIcon } from "@/components/SvgIcon";
+
+function XIcon({ className = "w-5 h-5" }: { className?: string }) {
+  return (
+    <span
+      className={`${className} relative inline-block rounded-full bg-muted/50 hover:bg-muted`}
+      aria-hidden
+    >
+      <span className="absolute inset-1/4 w-0.5 bg-current rounded-full -translate-x-1/2 -translate-y-1/2 rotate-45 left-1/2 top-1/2" />
+      <span className="absolute inset-1/4 w-0.5 bg-current rounded-full -translate-x-1/2 -translate-y-1/2 -rotate-45 left-1/2 top-1/2" />
+    </span>
+  );
+}
+function EditIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <SvgIcon name="sparkles" size={16} className={className} alt="edit" />
+  );
+}
+function TrashIcon({ className = "w-4 h-4" }: { className?: string }) {
+  return (
+    <SvgIcon name="fire" size={16} className={className} alt="delete" />
+  );
+}
 
 interface UserSettingsProps {
   user: { email?: string } | null;
@@ -114,8 +136,12 @@ export default function UserSettings({ user, onClose }: UserSettingsProps) {
             <button
               onClick={onClose}
               className="p-2 rounded-full hover:bg-muted transition-colors"
+              aria-label="Tutup"
             >
-              <X className="w-5 h-5" />
+              <span className="relative w-5 h-5 inline-block text-foreground">
+                <span className="absolute inset-x-0 top-1/2 h-0.5 bg-current rounded-full -translate-y-1/2 rotate-45" />
+                <span className="absolute inset-x-0 top-1/2 h-0.5 bg-current rounded-full -translate-y-1/2 -rotate-45" />
+              </span>
             </button>
           </div>
 
@@ -132,7 +158,7 @@ export default function UserSettings({ user, onClose }: UserSettingsProps) {
                   className="p-1 rounded hover:bg-muted transition-colors"
                   title="Edit nama"
                 >
-                  <Edit className="w-4 h-4" />
+                  <EditIcon />
                 </button>
               </div>
             ) : (
@@ -152,7 +178,7 @@ export default function UserSettings({ user, onClose }: UserSettingsProps) {
                     disabled={isLoading || !displayName.trim()}
                     className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    <Check className="w-4 h-4" />
+                    <SvgIcon name="check-circle" size={16} />
                     Simpan
                   </button>
                   <button
@@ -160,7 +186,10 @@ export default function UserSettings({ user, onClose }: UserSettingsProps) {
                     disabled={isLoading}
                     className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-muted text-foreground rounded-lg hover:bg-muted/80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                   >
-                    <X className="w-4 h-4" />
+                    <span className="relative w-4 h-4 inline-block">
+                      <span className="absolute inset-x-0 top-1/2 h-0.5 bg-current rounded-full -translate-y-1/2 rotate-45" />
+                      <span className="absolute inset-x-0 top-1/2 h-0.5 bg-current rounded-full -translate-y-1/2 -rotate-45" />
+                    </span>
                     Batal
                   </button>
                 </div>
@@ -183,13 +212,13 @@ export default function UserSettings({ user, onClose }: UserSettingsProps) {
                 onClick={() => setShowDeleteConfirm(true)}
                 className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-red-500/10 text-red-500 border border-red-500/20 rounded-lg hover:bg-red-500/20 transition-colors"
               >
-                <Trash2 className="w-4 h-4" />
+                <TrashIcon />
                 Hapus Akun
               </button>
             ) : (
               <div className="space-y-4 p-4 bg-red-500/5 border border-red-500/20 rounded-lg">
                 <div className="flex items-center gap-2 text-red-500">
-                  <AlertTriangle className="w-5 h-5" />
+                  <SvgIcon name="fire" size={20} />
                   <span className="font-medium">Konfirmasi Penghapusan</span>
                 </div>
                 <p className="text-sm text-muted-foreground">

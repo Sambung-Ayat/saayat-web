@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { authClient } from "@/lib/better-auth/client";
+import { SvgIcon } from "@/components/SvgIcon";
 
 interface LeaderboardUser {
   id: string;
@@ -61,8 +62,9 @@ export default function LeaderboardPage() {
       <div className="w-full max-w-2xl space-y-8">
         {/* Header */}
         <div className="text-center space-y-4">
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary">
-            Papan Konsistensi
+          <h1 className="text-3xl md:text-4xl font-bold tracking-tight text-primary flex items-center justify-center gap-2.5">
+            <SvgIcon name="crown" size={36} />
+            <span>Papan Konsistensi</span>
           </h1>
           <p className="text-muted-foreground">
             {"Istiqomah dalam mempelajari Al-Qur'an"}
@@ -80,39 +82,42 @@ export default function LeaderboardPage() {
             <div className="inline-flex rounded-full bg-muted p-1">
               <button
                 onClick={() => setSortBy("points")}
-                className={`px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-medium transition-all duration-200
+                className={`px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-medium transition-all duration-200 flex items-center gap-1.5
                   ${
                     sortBy === "points"
-                      ? "bg-background text-foreground shadow-sm"
+                      ? "bg-background text-foreground shadow-sm font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }
                 `}
               >
-                Poin
+                <SvgIcon name="star" size={16} />
+                <span>Poin</span>
               </button>
               <button
                 onClick={() => setSortBy("daily")}
-                className={`px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-medium transition-all duration-200
+                className={`px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-medium transition-all duration-200 flex items-center gap-1.5
                   ${
                     sortBy === "daily"
-                      ? "bg-background text-foreground shadow-sm"
+                      ? "bg-background text-foreground shadow-sm font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }
                 `}
               >
-                Streak Hari
+                <SvgIcon name="fire" size={16} />
+                <span>Streak Hari</span>
               </button>
               <button
                 onClick={() => setSortBy("correct")}
-                className={`px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-medium transition-all duration-200
+                className={`px-4 md:px-6 py-2 rounded-full text-xs md:text-sm font-medium transition-all duration-200 flex items-center gap-1.5
                   ${
                     sortBy === "correct"
-                      ? "bg-background text-foreground shadow-sm"
+                      ? "bg-background text-foreground shadow-sm font-semibold"
                       : "text-muted-foreground hover:text-foreground"
                   }
                 `}
               >
-                Jawaban Benar
+                <SvgIcon name="check-circle" size={16} />
+                <span>Jawaban Benar</span>
               </button>
             </div>
           </div>
@@ -174,24 +179,33 @@ export default function LeaderboardPage() {
 
                     {/* Name */}
                     <div className="col-span-6 sm:col-span-6 font-medium truncate flex items-center gap-2 text-sm sm:text-base">
-                      {user.displayName || "Hamba Allah"}
+                      <span>{user.displayName || "Hamba Allah"}</span>
                       {isTop1 && (
-                        <span className="text-amber-500 text-xs sm:text-sm">
-                          👑
-                        </span>
+                        <SvgIcon name="crown" size={18} />
                       )}
                     </div>
 
                     {/* Streak / Points */}
-                    <div className="col-span-2 sm:col-span-2 text-center font-mono text-xs sm:text-sm">
+                    <div className="col-span-2 sm:col-span-2 text-center font-mono text-xs sm:text-sm flex flex-col items-center justify-center">
                       <span
-                        className={`font-bold ${sortBy === "points" ? "text-emerald-500" : "text-orange-500"}`}
+                        className={`font-bold inline-flex items-center gap-1 ${sortBy === "points" ? "text-emerald-500" : "text-orange-500"}`}
                       >
-                        {sortBy === "points"
-                          ? `🌟 ${user.totalPoints || 0}`
-                          : sortBy === "daily"
-                            ? `🔥 ${user.longestStreak}`
-                            : `🔥 ${user.longestCorrectStreak}`}
+                        {sortBy === "points" ? (
+                          <>
+                            <SvgIcon name="star" size={16} />
+                            <span>{user.totalPoints || 0}</span>
+                          </>
+                        ) : sortBy === "daily" ? (
+                          <>
+                            <SvgIcon name="fire" size={16} />
+                            <span>{user.longestStreak}</span>
+                          </>
+                        ) : (
+                          <>
+                            <SvgIcon name="fire" size={16} />
+                            <span>{user.longestCorrectStreak}</span>
+                          </>
+                        )}
                       </span>
                       <div className="text-[9px] sm:text-[10px] text-muted-foreground uppercase tracking-wider mt-1 hidden sm:block">
                         {sortBy === "points"
@@ -229,22 +243,33 @@ export default function LeaderboardPage() {
 
               {/* Name */}
               <div className="col-span-6 sm:col-span-6 font-medium truncate flex items-center gap-2 text-base">
-                {currentUser.displayName || "Hamba Allah"}
+                <span>{currentUser.displayName || "Hamba Allah"}</span>
                 <span className="text-xs px-2 py-0.5 rounded-full bg-primary/10 text-primary">
                   You
                 </span>
               </div>
 
               {/* Streak / Points */}
-              <div className="col-span-2 sm:col-span-2 text-center font-mono text-sm">
+              <div className="col-span-2 sm:col-span-2 text-center font-mono text-sm flex justify-center">
                 <span
-                  className={`font-bold ${sortBy === "points" ? "text-emerald-500" : "text-orange-500"}`}
+                  className={`font-bold inline-flex items-center gap-1 ${sortBy === "points" ? "text-emerald-500" : "text-orange-500"}`}
                 >
-                  {sortBy === "points"
-                    ? `🌟 ${currentUser.totalPoints || 0}`
-                    : sortBy === "daily"
-                      ? `🔥 ${currentUser.longestStreak}`
-                      : `🔥 ${currentUser.longestCorrectStreak}`}
+                  {sortBy === "points" ? (
+                    <>
+                      <SvgIcon name="star" size={16} />
+                      <span>{currentUser.totalPoints || 0}</span>
+                    </>
+                  ) : sortBy === "daily" ? (
+                    <>
+                      <SvgIcon name="fire" size={16} />
+                      <span>{currentUser.longestStreak}</span>
+                    </>
+                  ) : (
+                    <>
+                      <SvgIcon name="fire" size={16} />
+                      <span>{currentUser.longestCorrectStreak}</span>
+                    </>
+                  )}
                 </span>
               </div>
 

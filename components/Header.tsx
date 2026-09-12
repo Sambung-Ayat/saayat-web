@@ -6,7 +6,8 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ModeToggle } from "./mode-toggle";
 import { LanguageSwitcher } from "./language-switcher";
-import { Trophy, User as UserIcon } from "lucide-react";
+import { SvgIcon } from "./SvgIcon";
+import { User as UserIcon } from "lucide-react";
 import UserSettings from "./UserSettings";
 
 export default function Header() {
@@ -44,9 +45,11 @@ export default function Header() {
       <div className="pointer-events-auto">
         <Link
           href="/"
-          className="text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity font-arabic"
+          className="flex items-center gap-2.5 text-lg sm:text-2xl font-bold tracking-tight hover:opacity-80 transition-opacity font-arabic group"
         >
-          Sa<span className="text-primary font-serif">Ayat</span>
+          <span>
+            Sa<span className="text-primary font-serif">Ayat</span>
+          </span>
         </Link>
       </div>
 
@@ -58,10 +61,14 @@ export default function Header() {
         {user && (
           <Link
             href="/leaderboard"
-            className="p-2 rounded-full hover:bg-muted/50 text-muted-foreground hover:text-primary transition-colors"
+            className="p-2 rounded-full hover:bg-muted/50 text-muted-foreground hover:text-primary transition-colors flex items-center justify-center group"
             title="Leaderboard"
           >
-            <Trophy className="w-5 h-5" />
+            <SvgIcon
+              name="crown"
+              size={22}
+              className="group-hover:scale-110 transition-transform"
+            />
           </Link>
         )}
 

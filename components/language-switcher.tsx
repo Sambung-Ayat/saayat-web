@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from 'react'
-import { Languages } from 'lucide-react'
+import { SvgIcon } from "@/components/SvgIcon"
 
 export function LanguageSwitcher() {
   const [lang, setLang] = useState(() => {
@@ -26,7 +26,7 @@ export function LanguageSwitcher() {
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center gap-2 px-3 py-2 rounded-full hover:bg-muted/80 transition-all text-sm font-medium border border-transparent hover:border-border"
       >
-        <Languages className="w-4 h-4 text-muted-foreground" />
+        <SvgIcon name="translation" size={18} />
         <span>{lang}</span>
       </button>
 
@@ -36,7 +36,7 @@ export function LanguageSwitcher() {
             className="fixed inset-0 z-40" 
             onClick={() => setIsOpen(false)} 
           />
-          <div className="absolute right-0 top-full mt-2 w-32 bg-popover text-popover-foreground rounded-xl shadow-lg border border-border p-1 z-50 animate-in fade-in zoom-in-95 duration-200">
+          <div className="absolute right-0 top-full mt-2 w-36 bg-popover text-popover-foreground rounded-xl shadow-lg border border-border p-1.5 z-50 animate-in fade-in zoom-in-95 duration-200">
             <button
               onClick={() => toggleLanguage('ID')}
               className={`w-full text-left px-3 py-2 rounded-lg text-sm transition-colors flex items-center justify-between ${
@@ -44,7 +44,7 @@ export function LanguageSwitcher() {
               }`}
             >
               <span>Indonesia</span>
-              {lang === 'ID' && <span className="text-xs">✓</span>}
+              {lang === 'ID' && <SvgIcon name="check-circle" size={14} />}
             </button>
             <button
               onClick={() => toggleLanguage('EN')}
@@ -53,7 +53,7 @@ export function LanguageSwitcher() {
               }`}
             >
               <span>English</span>
-              {lang === 'EN' && <span className="text-xs">✓</span>}
+              {lang === 'EN' && <SvgIcon name="check-circle" size={14} />}
             </button>
           </div>
         </>

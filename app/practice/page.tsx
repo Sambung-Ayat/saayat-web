@@ -24,6 +24,7 @@ import { DraggableOption } from "@/components/practice/DraggableOption";
 import { DropZone } from "@/components/practice/DropZone";
 import { authClient } from "@/lib/better-auth/client";
 import uiTexts from "@/i18n/practice.json";
+import { SvgIcon } from "@/components/SvgIcon";
 
 const uiText = uiTexts as Record<string, any>;
 
@@ -259,9 +260,12 @@ function PracticeContent() {
       <div className="min-h-screen flex flex-col items-center justify-start bg-background text-foreground p-6 pt-32 overflow-y-auto">
         <div className="text-center space-y-8 animate-in zoom-in duration-500 max-w-md w-full my-auto">
           <div className="space-y-2">
-            <div className="text-6xl mb-4 animate-bounce">🎉</div>
-            <h1 className="text-4xl font-bold text-primary">
-              {t.sessionFinished}
+            <div className="flex justify-center mb-4">
+              <SvgIcon name="crown" size={72} className="animate-bounce drop-shadow-lg" />
+            </div>
+            <h1 className="text-4xl font-bold text-primary flex items-center justify-center gap-2">
+              <span>{t.sessionFinished}</span>
+              <SvgIcon name="sparkles" size={28} />
             </h1>
             <p className="text-muted-foreground">
               {t.completed} {sessionLimit} {t.questions}.
@@ -270,25 +274,29 @@ function PracticeContent() {
 
           <div className="p-8 bg-card border border-border rounded-3xl shadow-xl space-y-6">
             <div className="flex flex-col items-center space-y-2">
-              <span className="text-sm text-muted-foreground uppercase tracking-wider">
+              <span className="text-sm text-muted-foreground uppercase tracking-wider flex items-center gap-1.5 font-medium">
+                <SvgIcon name="star" size={18} />
                 {t.totalPoints}
               </span>
-              <span className="text-5xl font-bold text-emerald-500 font-mono">
+              <span className="text-5xl font-bold text-emerald-500 font-mono flex items-center gap-2">
+                <SvgIcon name="star" size={40} />
                 {totalPoints}
               </span>
             </div>
             <div className="w-full h-px bg-border/50" />
             <div className="grid grid-cols-2 gap-4 text-center">
-              <div className="p-4 rounded-2xl bg-muted/30">
-                <div className="text-2xl font-bold text-foreground">
+              <div className="p-4 rounded-2xl bg-muted/30 flex flex-col items-center justify-center">
+                <div className="text-2xl font-bold text-foreground flex items-center gap-1.5">
+                  <SvgIcon name="fire" size={22} />
                   {maxStreak}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
                   {t.lastStreak}
                 </div>
               </div>
-              <div className="p-4 rounded-2xl bg-muted/30">
-                <div className="text-2xl font-bold text-foreground">
+              <div className="p-4 rounded-2xl bg-muted/30 flex flex-col items-center justify-center">
+                <div className="text-2xl font-bold text-foreground flex items-center gap-1.5">
+                  <SvgIcon name="sparkles" size={20} />
                   {maxCombo}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
@@ -296,8 +304,9 @@ function PracticeContent() {
                 </div>
               </div>
             </div>
-            <div className="p-4 rounded-2xl bg-muted/30 text-center">
-              <div className="text-2xl font-bold text-foreground">
+            <div className="p-4 rounded-2xl bg-muted/30 text-center flex flex-col items-center justify-center">
+              <div className="text-2xl font-bold text-foreground flex items-center gap-2">
+                <SvgIcon name="check-circle" size={22} />
                 {correctCount}
               </div>
               <div className="text-xs text-muted-foreground mt-1">
@@ -370,7 +379,8 @@ function PracticeContent() {
                   : sessionLimit - remainingQuestions + 1}{" "}
                 / {sessionLimit}
               </span>
-              <span className="text-primary">
+              <span className="text-primary flex items-center gap-1.5">
+                <SvgIcon name="star" size={14} />
                 {totalPoints} {t.pts}
               </span>
             </div>
@@ -391,10 +401,10 @@ function PracticeContent() {
                 <div className="flex justify-center mt-2">
                   <button
                     onClick={toggleAudio}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors text-sm font-medium whitespace-nowrap leading-none ${isPlaying ? "bg-red-500 hover:bg-red-600 text-white" : "bg-primary hover:bg-primary/10 text-white"}`}
+                    className={`flex items-center gap-2 px-4 py-2 rounded-full transition-colors text-sm font-medium whitespace-nowrap leading-none ${isPlaying ? "bg-red-500 hover:bg-red-600 text-white" : "bg-primary hover:bg-primary/90 text-primary-foreground shadow-md"}`}
                   >
+                    <SvgIcon name={isPlaying ? "pause-circle" : "play-circle"} size={20} />
                     <span>{isPlaying ? t.stop : t.play}</span>
-                    <span className="text-lg">{isPlaying ? "⏹️" : "▶️"}</span>
                   </button>
                   <audio
                     ref={audioRef}
@@ -471,12 +481,14 @@ function PracticeContent() {
                 )}
                 {feedback === "correct" && (
                   <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center animate-in zoom-in-95 duration-500 space-y-4">
-                    <p className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-wide text-lg">
-                      {t.correct}
+                    <p className="text-emerald-600 dark:text-emerald-400 font-semibold tracking-wide text-lg flex items-center justify-center gap-2">
+                      <SvgIcon name="check-circle" size={24} />
+                      <span>{t.correct}</span>
                     </p>
                     <div className="flex justify-center items-center gap-6">
                       <div className="flex flex-col items-center animate-in fade-in slide-in-from-bottom-2 delay-100">
-                        <span className="text-3xl font-bold text-emerald-500 font-mono">
+                        <span className="text-3xl font-bold text-emerald-500 font-mono flex items-center gap-1">
+                          <SvgIcon name="star" size={24} />
                           +{pointsGained}
                         </span>
                         <span className="text-[10px] uppercase tracking-wider text-emerald-600/70 font-bold mt-1">
@@ -487,7 +499,10 @@ function PracticeContent() {
                         <div
                           className={`flex flex-col items-center animate-in fade-in zoom-in delay-200 ${combo >= 3 ? "scale-110" : ""}`}
                         >
-                          <span className="text-3xl">🔥 x{combo}</span>
+                          <span className="text-3xl font-bold text-orange-500 flex items-center gap-1">
+                            <SvgIcon name="fire" size={28} className="animate-bounce" />
+                            x{combo}
+                          </span>
                           <span className="text-[10px] uppercase tracking-wider text-orange-500/70 font-bold mt-1">
                             {t.comboLabel}
                           </span>

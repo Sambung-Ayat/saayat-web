@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { SvgIcon } from "@/components/SvgIcon";
 
 interface Surah {
   id: number;
@@ -56,7 +57,7 @@ const uiText = {
     feature3Desc: "Tanpa iklan, desain minimalis. Hanya antum dan Al-Qur'an.",
     footer: "Dibuat dengan niat tulus.",
     beta: "Rilis Beta",
-    ver: "Versi 1.1.1",
+    ver: "Versi 1.1.2",
     privacy: "Privacy Policy",
     terms: "Terms of Service",
   },
@@ -103,7 +104,7 @@ const uiText = {
     feature3Desc: "No ads, minimalist design. Just you and the Qur'an.",
     footer: "Made with sincere intentions.",
     beta: "Beta Release",
-    ver: "Version 1.1.1",
+    ver: "Version 1.1.2",
     privacy: "Privacy Policy",
     terms: "Terms of Service",
   },
@@ -335,11 +336,12 @@ export default function Home() {
             <Bismillah />
 
             <div className="space-y-2">
-              <div className="inline-flex items-center justify-center px-4 py-1.5 rounded-full bg-muted text-muted-foreground text-xs sm:text-sm font-medium tracking-wide mb-4">
-                ✨ {t.ver}
+              <div className="inline-flex items-center gap-1.5 justify-center px-4 py-1.5 rounded-full bg-muted/80 backdrop-blur-sm text-muted-foreground text-xs sm:text-sm font-medium tracking-wide mb-4 border border-border/50">
+                <SvgIcon name="sparkles" size={16} />
+                <span>{t.ver}</span>
               </div>
-              <h1 className="text-4xl sm:text-7xl font-bold tracking-tight text-foreground font-arabic leading-tight">
-                {t.title}{" "}
+              <h1 className="text-4xl sm:text-7xl font-bold tracking-tight text-foreground font-arabic leading-tight flex items-center justify-center flex-wrap gap-x-3 gap-y-1">
+                <span>{t.title}</span>{" "}
                 <span className="text-primary font-serif italic relative inline-block">
                   Ayat
                   <span className="absolute -bottom-2 left-0 w-full h-1 bg-primary/20 rounded-full"></span>
@@ -369,16 +371,15 @@ export default function Home() {
                 >
                   <span className="absolute inset-0 bg-white/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></span>
                   <span className="relative">{t.startPractice}</span>
-                  <span className="relative opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300">
-                    →
-                  </span>
+                  <SvgIcon name="chevron-right" size={18} className="relative opacity-0 -ml-4 group-hover:opacity-100 group-hover:ml-0 transition-all duration-300" />
                 </button>
 
                 <button
                   onClick={() => setShowJuzSelection(true)}
-                  className="w-full sm:flex-1 px-6 sm:px-8 py-3 sm:py-4 bg-background border border-border text-muted-foreground hover:text-primary hover:border-primary/30 rounded-full text-base sm:text-lg font-medium transition-all duration-300 hover:bg-primary/5"
+                  className="w-full sm:flex-1 inline-flex items-center justify-center gap-2.5 px-6 sm:px-8 py-3 sm:py-4 bg-background border border-border text-muted-foreground hover:text-primary hover:border-primary/30 rounded-full text-base sm:text-lg font-medium transition-all duration-300 hover:bg-primary/5"
                 >
-                  {t.selectJuz}
+                  <SvgIcon name="quran" size={20} />
+                  <span>{t.selectJuz}</span>
                 </button>
               </div>
             ) : showSettings ? (
