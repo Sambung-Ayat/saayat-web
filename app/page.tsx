@@ -289,22 +289,18 @@ export default function Home() {
   const fetchSurahs = async (juzs: number[]) => {
     setLoadingSurahs(true);
     try {
-      const params = new URLSearchParams({
-        juz: juzs.join(","),
-      });
-      const res = await fetch(`/api/quiz/surahs?${params.toString()}`, {
-        cache: "no-store",
-      });
-
-      if (!res.ok) {
-        throw new Error(`Failed to fetch surahs: ${res.status}`);
+      const res = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/quiz/surahs?juz=${juzs.join(",")}`,
+        {
+          credentials: "include",
+        },
+      );
+      if (res.ok) {
+        const { data } = await res.json();
+        setSurahs(data);
       }
-
-      const { data } = await res.json();
-      setSurahs(data ?? []);
     } catch (error) {
       console.error("Failed to fetch surahs", error);
-      setSurahs([]);
     } finally {
       setLoadingSurahs(false);
     }
@@ -414,16 +410,14 @@ export default function Home() {
                       role="switch"
                       aria-checked={autoplayAudio}
                       onClick={() => setAutoplayAudio((v) => !v)}
-                      className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${
-                        autoplayAudio
+                      className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${autoplayAudio
                           ? "bg-primary border-primary/40"
                           : "bg-muted border-border"
-                      }`}
+                        }`}
                     >
                       <span
-                        className={`inline-block h-5 w-5 transform rounded-full bg-background shadow-sm transition-transform ${
-                          autoplayAudio ? "translate-x-5" : "translate-x-0.5"
-                        }`}
+                        className={`inline-block h-5 w-5 transform rounded-full bg-background shadow-sm transition-transform ${autoplayAudio ? "translate-x-5" : "translate-x-0.5"
+                          }`}
                       />
                     </button>
                   </div>
@@ -483,34 +477,30 @@ export default function Home() {
                               return [...prev, juz].sort((a, b) => a - b);
                             });
                           }}
-                          className={`aspect-square flex flex-col items-center justify-center gap-1 rounded-2xl bg-background border transition-all duration-300 group shadow-sm hover:shadow-md relative overflow-hidden ${
-                            isSelected
+                          className={`aspect-square flex flex-col items-center justify-center gap-1 rounded-2xl bg-background border transition-all duration-300 group shadow-sm hover:shadow-md relative overflow-hidden ${isSelected
                               ? "border-primary bg-primary/10"
                               : "border-border hover:border-primary hover:bg-primary/5 hover:scale-110 active:scale-95"
-                          }`}
+                            }`}
                         >
                           <div
-                            className={`absolute inset-0 border-2 rounded-2xl transition-all duration-300 ${
-                              isSelected
+                            className={`absolute inset-0 border-2 rounded-2xl transition-all duration-300 ${isSelected
                                 ? "border-primary/20"
                                 : "border-primary/0 group-hover:border-primary/10"
-                            }`}
+                              }`}
                           ></div>
                           <span
-                            className={`text-[10px] uppercase tracking-widest font-medium hidden sm:block ${
-                              isSelected
+                            className={`text-[10px] uppercase tracking-widest font-medium hidden sm:block ${isSelected
                                 ? "text-primary/70"
                                 : "text-muted-foreground group-hover:text-primary/70"
-                            }`}
+                              }`}
                           >
                             {t.juz}
                           </span>
                           <span
-                            className={`text-2xl font-bold font-serif ${
-                              isSelected
+                            className={`text-2xl font-bold font-serif ${isSelected
                                 ? "text-primary"
                                 : "text-foreground group-hover:text-primary"
-                            }`}
+                              }`}
                           >
                             {juz}
                           </span>
@@ -580,11 +570,10 @@ export default function Home() {
                                 setSelectedSurahs(surahs.map((s) => s.id));
                               }
                             }}
-                            className={`text-xs underline underline-offset-4 transition-colors ${
-                              selectedSurahs.length === surahs.length
+                            className={`text-xs underline underline-offset-4 transition-colors ${selectedSurahs.length === surahs.length
                                 ? "text-primary font-bold"
                                 : "text-muted-foreground hover:text-primary"
-                            }`}
+                              }`}
                           >
                             {t.allSurahs}
                           </button>
@@ -608,18 +597,16 @@ export default function Home() {
                                     );
                                   });
                                 }}
-                                className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
-                                  isSelected
+                                className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${isSelected
                                     ? "border-primary bg-primary/10"
                                     : "border-border bg-background hover:bg-muted/40"
-                                }`}
+                                  }`}
                               >
                                 <div
-                                  className={`h-5 w-5 rounded-md border flex items-center justify-center text-xs font-bold ${
-                                    isSelected
+                                  className={`h-5 w-5 rounded-md border flex items-center justify-center text-xs font-bold ${isSelected
                                       ? "border-primary bg-primary text-primary-foreground"
                                       : "border-border bg-background"
-                                  }`}
+                                    }`}
                                 >
                                   {isSelected ? "✓" : ""}
                                 </div>
@@ -652,16 +639,14 @@ export default function Home() {
                         role="switch"
                         aria-checked={autoplayAudio}
                         onClick={() => setAutoplayAudio((v) => !v)}
-                        className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${
-                          autoplayAudio
+                        className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${autoplayAudio
                             ? "bg-primary border-primary/40"
                             : "bg-muted border-border"
-                        }`}
+                          }`}
                       >
                         <span
-                          className={`inline-block h-5 w-5 transform rounded-full bg-background shadow-sm transition-transform ${
-                            autoplayAudio ? "translate-x-5" : "translate-x-0.5"
-                          }`}
+                          className={`inline-block h-5 w-5 transform rounded-full bg-background shadow-sm transition-transform ${autoplayAudio ? "translate-x-5" : "translate-x-0.5"
+                            }`}
                         />
                       </button>
                     </div>
