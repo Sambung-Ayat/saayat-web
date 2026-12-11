@@ -22,6 +22,7 @@ import confetti from "canvas-confetti";
 import { useVerseValidation } from "@/hooks/useVerseValidation";
 import { DraggableOption } from "@/components/practice/DraggableOption";
 import { DropZone } from "@/components/practice/DropZone";
+import { SpeechAnswer } from "@/components/practice/SpeechAnswer";
 import { authClient } from "@/lib/better-auth/client";
 import uiTexts from "@/i18n/practice.json";
 import { SvgIcon } from "@/components/SvgIcon";
@@ -62,6 +63,7 @@ function PracticeContent() {
   const [countdown, setCountdown] = useState(3);
   const [isStarting, setIsStarting] = useState(true);
   const [autoplayAudio, setAutoplayAudio] = useState(true);
+  const [answerMode, setAnswerMode] = useState<"choice" | "speech">("choice");
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const t = uiText[language];
@@ -132,6 +134,24 @@ function PracticeContent() {
     }
     setAutoplayAudio(stored === "true");
   }, []);
+
+  useEffect(() => {
+    if (localStorage.getItem("answerMode") === "speech") {
+      setAnswerMode("speech");
+    }
+  }, []);
+
+  const changeAnswerMode = (mode: "choice" | "speech") => {
+    setAnswerMode(mode);
+    setSelectedOption(null);
+    localStorage.setItem("answerMode", mode);
+  };
+
+  const pauseRecitation = () => {
+    if (audioRef.current && !audioRef.current.paused) {
+      audioRef.current.pause();
+    }
+  };
 
   useEffect(() => {
     if (isStarting && countdown > 0) {
@@ -425,13 +445,36 @@ function PracticeContent() {
             </p>
           </div>
 
+          {!isSubmitted && (
+            <div
+              role="tablist"
+              className="flex p-1 rounded-full bg-muted/40 border border-border text-sm font-medium"
+            >
+              {(["choice", "speech"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  role="tab"
+                  aria-selected={answerMode === mode}
+                  onClick={() => changeAnswerMode(mode)}
+                  className={`px-5 py-1.5 rounded-full transition-colors cursor-pointer ${answerMode === mode ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
+                >
+                  {mode === "choice" ? t.modeMultipleChoice : t.modeSpeech}
+                </button>
+              ))}
+            </div>
+          )}
+
           <div className="w-full">
             <DropZone
               selectedOption={selectedOption}
               isCorrect={feedback === "correct"}
               isSubmitted={isSubmitted}
               onReset={() => setSelectedOption(null)}
-              t={t}
+              t={
+                answerMode === "speech"
+                  ? { ...t, dragHere: t.speechWaiting }
+                  : t
+              }
               isValidating={isValidating}
             />
           </div>
@@ -449,7 +492,19 @@ function PracticeContent() {
             </button>
           )}
 
-          {!isSubmitted && question && (
+          {!isSubmitted && question && answerMode === "speech" && (
+            <SpeechAnswer
+              key={question.challengeToken}
+              options={question.options}
+              disabled={isValidating}
+              t={t}
+              onBeforeStart={pauseRecitation}
+              onMatch={setSelectedOption}
+              onFallback={() => changeAnswerMode("choice")}
+            />
+          )}
+
+          {!isSubmitted && question && answerMode === "choice" && (
             <div
               ref={setOptionsZoneRef}
               className="w-full grid grid-cols-1 gap-3"
