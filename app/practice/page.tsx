@@ -147,6 +147,23 @@ function PracticeContent() {
     localStorage.setItem("answerMode", mode);
   };
 
+  const handleSpeechSubmit = (
+    option: QuestionOption | null,
+    transcript: string,
+  ) => {
+    if (!question) return;
+    // No matching option means a different verse was recited. The backend
+    // treats an unknown choiceKey as a wrong answer.
+    const answer: QuestionOption = option ?? {
+      key: "speech-no-match",
+      text: transcript,
+      surah: 0,
+      ayah: 0,
+    };
+    setSelectedOption(answer);
+    validateAnswer(answer, question);
+  };
+
   const pauseRecitation = () => {
     if (audioRef.current && !audioRef.current.paused) {
       audioRef.current.pause();
@@ -479,7 +496,7 @@ function PracticeContent() {
             />
           </div>
 
-          {!isSubmitted && selectedOption && (
+          {!isSubmitted && selectedOption && answerMode === "choice" && (
             <button
               onClick={() => validateAnswer(selectedOption, question!)}
               disabled={isValidating}
@@ -499,7 +516,7 @@ function PracticeContent() {
               disabled={isValidating}
               t={t}
               onBeforeStart={pauseRecitation}
-              onMatch={setSelectedOption}
+              onSubmit={handleSpeechSubmit}
               onFallback={() => changeAnswerMode("choice")}
             />
           )}

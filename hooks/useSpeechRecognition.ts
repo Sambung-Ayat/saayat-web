@@ -39,7 +39,19 @@ export type SpeechErrorCode =
   | "permission"
   | "network"
   | "no-speech"
+  | "wrong-language"
   | "generic";
+
+const ARABIC_LETTER = /[\u0621-\u064A]/;
+
+/**
+ * Brave exposes webkitSpeechRecognition but blocks the Google speech service
+ * behind it, so every attempt fails. Treat it as unsupported.
+ */
+function isBrave(): boolean {
+  const nav = navigator as Navigator & { brave?: { isBrave?: unknown } };
+  return typeof nav.brave?.isBrave === "function";
+}
 
 function getRecognitionCtor(): SpeechRecognitionCtor | null {
   if (typeof window === "undefined") return null;
@@ -73,12 +85,14 @@ export function useSpeechRecognition(lang = "ar-SA") {
   // null on the server / during hydration, then true or false on the client.
   const isSupported = useSyncExternalStore<boolean | null>(
     noopSubscribe,
-    () => getRecognitionCtor() !== null,
+    () => getRecognitionCtor() !== null && !isBrave(),
     () => null,
   );
   const [isListening, setIsListening] = useState(false);
   const [transcript, setTranscript] = useState("");
   const [error, setError] = useState<SpeechErrorCode | null>(null);
+  // Raw error code from the browser, shown to help debugging generic errors.
+  const [errorDetail, setErrorDetail] = useState<string | null>(null);
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   // Text that existed before the current recording started (e.g. manual edits).
@@ -109,8 +123,21 @@ export function useSpeechRecognition(lang = "ar-SA") {
 
     recognition.onresult = (event) => {
       let text = "";
+      let droppedNonArabic = false;
       for (let i = 0; i < event.results.length; i++) {
-        text += event.results[i][0].transcript + " ";
+        const part = event.results[i][0].transcript;
+        // Some engines (e.g. Edge) occasionally ignore `lang` and return
+        // Hindi/English text for Qur'anic recitation. Drop those segments.
+        if (ARABIC_LETTER.test(part)) {
+          text += part + " ";
+        } else if (part.trim()) {
+          droppedNonArabic = true;
+        }
+      }
+      if (droppedNonArabic && !text.trim()) {
+        setError("wrong-language");
+      } else if (text.trim()) {
+        setError(null);
       }
       const combined = [baseTextRef.current, text.trim()]
         .filter(Boolean)
@@ -120,7 +147,10 @@ export function useSpeechRecognition(lang = "ar-SA") {
 
     recognition.onerror = (event) => {
       const mapped = mapError(event.error);
-      if (mapped) setError(mapped);
+      if (mapped) {
+        setError(mapped);
+        setErrorDetail(event.error);
+      }
     };
 
     recognition.onend = () => {
@@ -129,6 +159,7 @@ export function useSpeechRecognition(lang = "ar-SA") {
     };
 
     setError(null);
+    setErrorDetail(null);
     recognitionRef.current = recognition;
     try {
       recognition.start();
@@ -136,6 +167,7 @@ export function useSpeechRecognition(lang = "ar-SA") {
     } catch {
       recognitionRef.current = null;
       setError("generic");
+      setErrorDetail("start-failed");
     }
   }, [lang]);
 
@@ -150,6 +182,7 @@ export function useSpeechRecognition(lang = "ar-SA") {
     setIsListening(false);
     setTranscript("");
     setError(null);
+    setErrorDetail(null);
   }, []);
 
   return {
@@ -158,6 +191,7 @@ export function useSpeechRecognition(lang = "ar-SA") {
     transcript,
     setTranscript,
     error,
+    errorDetail,
     setError,
     start,
     stop,

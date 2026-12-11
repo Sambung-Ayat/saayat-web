@@ -4,10 +4,16 @@ import { useState } from "react";
 import { Mic, Square, RotateCcw } from "lucide-react";
 import { QuestionOption } from "@/types/quran";
 import { useSpeechRecognition } from "@/hooks/useSpeechRecognition";
-import { containsArabic, findBestMatch } from "@/lib/arabic-match";
+import {
+  containsArabic,
+  findBestMatch,
+  normalizeArabic,
+} from "@/lib/arabic-match";
 
-// Below this score the transcript is considered not to match any option.
+// Below this score the recitation is treated as a different verse (wrong).
 const MIN_MATCH_SCORE = 0.4;
+// Shorter transcripts (letters, spaces ignored) are too ambiguous to judge.
+const MIN_TRANSCRIPT_LETTERS = 6;
 
 type SpeechAnswerProps = {
   options: QuestionOption[];
@@ -15,7 +21,11 @@ type SpeechAnswerProps = {
   t: Record<string, string>;
   /** Called before recording starts, e.g. to pause recitation audio. */
   onBeforeStart?: () => void;
-  onMatch: (option: QuestionOption | null) => void;
+  /**
+   * Submit the answer. `option` is the matched option, or null when the
+   * recitation does not match any option (counted as a wrong answer).
+   */
+  onSubmit: (option: QuestionOption | null, transcript: string) => void;
   onFallback: () => void;
 };
 
@@ -24,7 +34,7 @@ export function SpeechAnswer({
   disabled,
   t,
   onBeforeStart,
-  onMatch,
+  onSubmit,
   onFallback,
 }: SpeechAnswerProps) {
   const {
@@ -33,59 +43,51 @@ export function SpeechAnswer({
     transcript,
     setTranscript,
     error,
+    errorDetail,
     start,
     stop,
     reset,
   } = useSpeechRecognition("ar-SA");
 
-  const [matchError, setMatchError] = useState<string | null>(null);
-  const [score, setScore] = useState<number | null>(null);
-
-  const clearResult = () => {
-    setMatchError(null);
-    setScore(null);
-    onMatch(null);
-  };
+  const [checkError, setCheckError] = useState<string | null>(null);
 
   const handleToggle = () => {
     if (isListening) {
       stop();
       return;
     }
-    clearResult();
+    setCheckError(null);
     onBeforeStart?.();
     start();
   };
 
   const handleClear = () => {
     reset();
-    clearResult();
+    setCheckError(null);
   };
 
   const handleCheck = () => {
     if (isListening) stop();
     const text = transcript.trim();
 
+    // Technical problems: not counted, the user can try again.
     if (!text) {
-      setMatchError(t.speechErrorNoTranscript);
+      setCheckError(t.speechErrorNoTranscript);
       return;
     }
     if (!containsArabic(text)) {
-      setMatchError(t.speechErrorWrongLanguage);
+      setCheckError(t.speechErrorWrongLanguage);
+      return;
+    }
+    if (normalizeArabic(text).replace(/\s/g, "").length < MIN_TRANSCRIPT_LETTERS) {
+      setCheckError(t.speechTooShort);
       return;
     }
 
+    setCheckError(null);
     const best = findBestMatch(text, options);
-    if (!best || best.score < MIN_MATCH_SCORE) {
-      setScore(best?.score ?? 0);
-      setMatchError(t.speechNoMatch);
-      onMatch(null);
-      return;
-    }
-
-    setMatchError(null);
-    setScore(best.score);
-    onMatch(best.item);
+    // A different verse was recited: submit it as a wrong answer.
+    onSubmit(best && best.score >= MIN_MATCH_SCORE ? best.item : null, text);
   };
 
   if (isSupported === null) return null;
@@ -111,9 +113,11 @@ export function SpeechAnswer({
         ? t.speechErrorNetwork
         : error === "no-speech"
           ? t.speechErrorNoTranscript
-          : error === "generic"
-            ? t.speechErrorGeneric
-            : matchError;
+          : error === "wrong-language"
+            ? t.speechErrorWrongLanguage
+            : error === "generic"
+              ? `${t.speechErrorGeneric} (${errorDetail ?? "unknown"})`
+              : checkError;
 
   return (
     <div className="w-full p-5 rounded-2xl border border-border bg-card space-y-4">
@@ -157,7 +161,7 @@ export function SpeechAnswer({
           disabled={disabled}
           onChange={(e) => {
             setTranscript(e.target.value);
-            clearResult();
+            setCheckError(null);
           }}
           placeholder={t.speechInputPlaceholder}
           className="w-full p-3 rounded-xl border border-border bg-background font-arabic text-lg leading-loose resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 placeholder:text-sm placeholder:font-sans"
@@ -173,14 +177,9 @@ export function SpeechAnswer({
         </p>
       )}
 
-      {score !== null && !matchError && (
-        <p className="text-xs text-muted-foreground text-center">
-          {t.speechAccuracy}:{" "}
-          <span className="font-mono font-semibold text-foreground">
-            {Math.round(score * 100)}%
-          </span>
-        </p>
-      )}
+      <p className="text-xs text-muted-foreground/80 text-center">
+        {t.speechWarning}
+      </p>
 
       <div className="flex gap-3">
         <button
@@ -196,7 +195,7 @@ export function SpeechAnswer({
           disabled={disabled || !transcript.trim()}
           className="flex-1 py-3 rounded-full bg-foreground text-background text-sm font-medium hover:bg-foreground/90 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {t.speechSubmit}
+          {disabled ? "..." : t.speechSubmit}
         </button>
       </div>
     </div>
