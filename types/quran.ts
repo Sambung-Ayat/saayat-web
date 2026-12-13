@@ -29,8 +29,9 @@ export interface Ayah {
 export interface QuestionOption {
   key: string; // Obfuscated key (e.g., 'opt_1')
   text: string;
-  surah: number;
-  ayah: number;
+  // Not sent for quiz options (would reveal the answer); only set on correctAyah after validation.
+  surah?: number;
+  ayah?: number;
 }
 
 export interface Question {
