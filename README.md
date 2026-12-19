@@ -13,7 +13,7 @@ Aplikasi latihan hafalan Al‑Qur’an berbasis web dengan mekanik “sambung ay
 - Bahasa Indonesia dan English
 - Tema terang/gelap
 - Akun pengguna:
-  - Login via Supabase (Google)
+  - Login Google via better-auth (dikelola oleh API)
   - Guest mode otomatis; saat login, progress guest digabungkan ke akun
   - Pengaturan profil: ubah display name, hapus akun (logout otomatis)
 
@@ -36,21 +36,28 @@ Aplikasi latihan hafalan Al‑Qur’an berbasis web dengan mekanik “sambung ay
 - Next.js App Router (16.x) + React 19
 - Tailwind CSS v4 untuk styling
 - DnD Kit untuk drag-and-drop
-- Supabase (SSR + client) untuk autentikasi dan sesi
-- Prisma ORM + PostgreSQL untuk persistensi data
+- Frontend saja: semua data dan autentikasi lewat [saayat-api](https://github.com/Sambung-Ayat/saayat-api) (NestJS + TypeORM + PostgreSQL)
+- Autentikasi: better-auth client (`lib/better-auth/client.ts`) dengan plugin anonymous untuk guest, cookie sesi dari API
+- Soal dan validasi jawaban: `GET /quiz/question` dan `POST /quiz/validate` di API; kunci jawaban tidak pernah dikirim ke browser
 
-## Model Data (ringkas)
+## Menjalankan Lokal
 
-- User: progress agregat (poin, streak, dll.), relasi ke Sessions dan Answers
-- Session: progres per sesi (total pertanyaan, combo, poin, batas pertanyaan)
-- Answer: hasil per soal (benar/salah) dengan timestamp
+1. `cp .env.example .env` lalu isi `NEXT_PUBLIC_API_URL` (mis. `http://localhost:8081` untuk API lokal)
+2. `bun install`
+3. `bun dev`
+
+## Model Data (ringkas, di API)
+
+- user / session / account: tabel better-auth
+- user_stat: progress agregat per user (poin, streak harian, streak benar)
+- quiz_session: progres per sesi (total soal, combo, poin, batas soal)
 
 
 ## Teknologi
 
 - Next.js, React, Tailwind CSS, DnD Kit
-- Supabase (SSR + client)
-- Prisma + PostgreSQL
+- better-auth (client)
+- API: NestJS + TypeORM + PostgreSQL (repo terpisah)
 - Lucide Icons
 
 Kontribusi ide dan perbaikan sangat disambut. Semoga aplikasi ini membantu memperkuat hafalan Al‑Qur’an.
