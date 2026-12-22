@@ -1,13 +1,13 @@
 import { useDroppable } from "@dnd-kit/core";
 import { QuestionOption } from "@/types/quran";
+import type { PracticeText } from "@/types/i18n";
 
 type DropZoneProps = {
   selectedOption: QuestionOption | null;
   isCorrect: boolean | null;
   isSubmitted: boolean;
   onReset: () => void;
-  t: any;
-  isValidating?: boolean;
+  t: PracticeText;
 };
 
 export function DropZone({
@@ -16,7 +16,6 @@ export function DropZone({
   isSubmitted,
   onReset,
   t,
-  isValidating,
 }: DropZoneProps) {
   const { isOver, setNodeRef } = useDroppable({
     id: "answer-zone",
