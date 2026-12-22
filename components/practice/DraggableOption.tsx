@@ -1,5 +1,6 @@
 import { useDraggable } from "@dnd-kit/core";
 import { QuestionOption } from "@/types/quran";
+import type { PracticeText } from "@/types/i18n";
 
 export function DraggableOption({
   option,
@@ -10,7 +11,7 @@ export function DraggableOption({
   option: QuestionOption;
   isSelected: boolean;
   isDisabled: boolean;
-  t: any;
+  t: PracticeText;
 }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } =
     useDraggable({

@@ -25,8 +25,9 @@ import { DropZone } from "@/components/practice/DropZone";
 import { authClient } from "@/lib/better-auth/client";
 import uiTexts from "@/i18n/practice.json";
 import { SvgIcon } from "@/components/SvgIcon";
+import type { PracticeLanguage, PracticeText } from "@/types/i18n";
 
-const uiText = uiTexts as Record<string, any>;
+const uiText: Record<PracticeLanguage, PracticeText> = uiTexts;
 
 export default function PracticePage() {
   return (
@@ -193,6 +194,8 @@ function PracticeContent() {
 
   useEffect(() => {
     fetchQuestion();
+    // Refetch only when the juz/surah filter changes; fetchQuestion is recreated every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [juzParam, surahParam]);
 
   useEffect(() => {
@@ -394,7 +397,7 @@ function PracticeContent() {
               </h1>
               {question?.currentAyah.translation && (
                 <p className="text-sm md:text-base text-muted-foreground/80 italic px-4">
-                  "{question.currentAyah.translation}"
+                  &quot;{question.currentAyah.translation}&quot;
                 </p>
               )}
               {question?.currentAyah.audio && (
@@ -432,7 +435,6 @@ function PracticeContent() {
               isSubmitted={isSubmitted}
               onReset={() => setSelectedOption(null)}
               t={t}
-              isValidating={isValidating}
             />
           </div>
 

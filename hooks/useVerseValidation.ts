@@ -69,7 +69,7 @@ export function useVerseValidation(
           text: data.correctAyah.text,
           surah: data.correctAyah.surah,
           ayah: data.correctAyah.ayah,
-        } as any);
+        });
       }
 
       setIsSubmitted(true);
